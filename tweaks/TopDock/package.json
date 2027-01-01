@@ -1,7 +1,7 @@
 {
   "id": "local.topdock",
   "name": "TopDock",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Đưa dock lên đầu màn hình chính",
   "section": "Home Screen"
 }
