@@ -20,7 +20,7 @@
    "description": "Đưa dock lên đầu màn hình chính",
    "section": "Home Screen",
    "file": "packages/local.topdock-0.1.0.json",
-   "sha256": "3744e9d627a049d2d4b2c5fb8ff7fc9cda87c964845edc57c0f12effc03addb4"
+   "sha256": "14992a38306e8615077f0edb2486e28a10cc1895c1aab0c8fd21ddc48dec5bf8"
   }
  ],
  "icon": "icon.png"
