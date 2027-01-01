@@ -1,30 +1,22 @@
-// TopDock: đẩy dock lên đầu màn hình (ước lượng cho iPhone 12 Pro Max, cao 926pt)
-// DY âm = đi lên. Số càng lớn về phía âm thì dock càng cao.
-const DY = -760;
-const GRID_DY = 95; // đẩy icon + widget xuống, số lớn hơn = thấp hơn
+// TopDock: dock lên đầu màn hình, icon + widget đẩy xuống (iPhone 12 Pro Max)
+const DY = -760;      // dock: càng âm càng cao
+const GRID_DY = 95;   // icon + widget: càng lớn càng thấp
 
 let on = true;
+let docks = [];
+let grids = [];
 
-function move(dock, dy) {
+function moveDock(dock, dy) {
   dock.setTransform_([1, 0, 0, 1, 0, dy]);
 }
 
-function applyAll(dy) {
-  const docks = views("SBDockView");
-  for (const d of docks) move(d, dy);
-  return docks.length;
+// Đặt thẳng center: iOS hay gán lại frame nên transform bị bù trừ mất
+function moveGrid(grid, dy) {
+  const height = grid.bounds()[3];
+  const x = grid.center()[0];
+  grid.setTransform_([1, 0, 0, 1, 0, 0]);
+  grid.setCenter_([x, height / 2 + dy]);
 }
-
-// đẩy toàn bộ các trang icon (kể cả widget) xuống dưới dock
-function moveGrid(dy) {
-  const grids = views("SBIconScrollView");
-  for (const g of grids) move(g, dy);
-  return grids.length;
-}
-
-// giữ sẵn danh sách view để lúc vuốt không phải tìm lại
-let docks = [];
-let grids = [];
 
 function refresh() {
   docks = views("SBDockView");
@@ -33,57 +25,41 @@ function refresh() {
 
 function reapply() {
   if (!on) return;
-  for (const d of docks) move(d, DY);
-  for (const g of grids) move(g, GRID_DY);
+  for (const d of docks) moveDock(d, DY);
+  for (const g of grids) moveGrid(g, GRID_DY);
 }
 
-// iOS layout lại dock thì áp lại
 hook("SBDockView", "layoutSubviews", (self, orig) => {
   orig();
-  if (on) move(self, DY);
+  if (on) moveDock(self, DY);
 });
 
-// áp lại trong lúc vuốt và khi vuốt xong
 for (const sel of ["scrollViewDidScroll:", "scrollViewDidEndDecelerating:"]) {
-  try {
-    hook("SBFolderView", sel, (self, orig, scrollView) => {
-      orig(scrollView);
-      reapply();
-    });
-  } catch (e) {
-    log("TopDock: không hook được " + sel + " " + e);
-  }
+  hook("SBFolderView", sel, (self, orig, scrollView) => {
+    orig(scrollView);
+    reapply();
+  });
 }
 
-// dự phòng cho các trường hợp còn lại
 every(0.5, () => { refresh(); reapply(); });
 
 onSwitch(enabled => {
   on = enabled;
   refresh();
-  applyAll(enabled ? DY : 0);
-  moveGrid(enabled ? GRID_DY : 0);
+  for (const d of docks) moveDock(d, enabled ? DY : 0);
+  for (const g of grids) moveGrid(g, enabled ? GRID_DY : 0);
+});
+
+// ghi vị trí lưới icon để kiểm tra: đúng thì frame y = GRID_DY
+let last = "";
+every(1, () => {
+  const text = grids.map(g => Math.round(g.frame()[1])).join(",");
+  if (text !== last) {
+    log("TopDock grid y = " + text);
+    last = text;
+  }
 });
 
 refresh();
 reapply();
 log("TopDock: " + docks.length + " dock, " + grids.length + " lưới icon");
-
-// CHẨN ĐOÁN: ghi vị trí vào log mỗi khi nó thay đổi
-let last = "";
-every(1, () => {
-  const info = [];
-  for (const [name, list] of [["dock", docks], ["grid", grids]]) {
-    list.forEach((v, i) => {
-      info.push(name + i +
-        " frame=" + JSON.stringify(v.frame()) +
-        " center=" + JSON.stringify(v.center()) +
-        " transform=" + JSON.stringify(v.transform()));
-    });
-  }
-  const text = info.join(" | ");
-  if (text !== last) {
-    log("TopDock probe: " + text);
-    last = text;
-  }
-});
