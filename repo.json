@@ -16,11 +16,11 @@
   {
    "id": "local.topdock",
    "name": "TopDock",
-   "version": "0.4.0",
+   "version": "0.5.0",
    "description": "Đưa dock lên đầu màn hình chính",
    "section": "Home Screen",
-   "file": "packages/local.topdock-0.4.0.json",
-   "sha256": "15863b15642aa639c15816d4d84adff4c44b2ada7325912a7ca150525b15fac1"
+   "file": "packages/local.topdock-0.5.0.json",
+   "sha256": "621d384a71d63b4345c128a3fbdabe7dde25224b3069185cc4c6676fb2c5e979"
   }
  ],
  "icon": "icon.png"
