@@ -22,7 +22,20 @@ function moveGrid(dy) {
   return grids.length;
 }
 
-every(1, () => { if (on) moveGrid(GRID_DY); });
+// giữ sẵn danh sách view để lúc vuốt không phải tìm lại
+let docks = [];
+let grids = [];
+
+function refresh() {
+  docks = views("SBDockView");
+  grids = views("SBIconScrollView");
+}
+
+function reapply() {
+  if (!on) return;
+  for (const d of docks) move(d, DY);
+  for (const g of grids) move(g, GRID_DY);
+}
 
 // iOS layout lại dock thì áp lại
 hook("SBDockView", "layoutSubviews", (self, orig) => {
@@ -30,10 +43,28 @@ hook("SBDockView", "layoutSubviews", (self, orig) => {
   if (on) move(self, DY);
 });
 
+// áp lại trong lúc vuốt và khi vuốt xong
+for (const sel of ["scrollViewDidScroll:", "scrollViewDidEndDecelerating:"]) {
+  try {
+    hook("SBFolderView", sel, (self, orig, scrollView) => {
+      orig(scrollView);
+      reapply();
+    });
+  } catch (e) {
+    log("TopDock: không hook được " + sel + " " + e);
+  }
+}
+
+// dự phòng cho các trường hợp còn lại
+every(0.5, () => { refresh(); reapply(); });
+
 onSwitch(enabled => {
   on = enabled;
+  refresh();
   applyAll(enabled ? DY : 0);
   moveGrid(enabled ? GRID_DY : 0);
 });
 
-log("TopDock: " + applyAll(DY) + " dock, " + moveGrid(GRID_DY) + " lưới icon");
+refresh();
+reapply();
+log("TopDock: " + docks.length + " dock, " + grids.length + " lưới icon");
