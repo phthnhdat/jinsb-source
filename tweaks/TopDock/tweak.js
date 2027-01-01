@@ -1,7 +1,14 @@
 // TopDock: dock lên đầu, chỉ đẩy các trang icon của màn hình chính xuống
 // Today View và App Library được giữ nguyên
-const DY = -760;      // dock: càng âm càng cao
-const GRID_DY = 95;   // trang icon: càng lớn càng thấp
+// chỉnh được trong jinsb: tab Tweaks > TopDock
+let DY, GRID_DY;
+function readPrefs() {
+  const height = Number(pref("dockHeight"));
+  const grid = Number(pref("gridOffset"));
+  DY = -(isFinite(height) && height > 0 ? height : 760);
+  GRID_DY = isFinite(grid) ? grid : 95;
+}
+readPrefs();
 
 let on = true;
 let docks = [];
@@ -58,6 +65,12 @@ hook("SBFolderView", "scrollViewDidEndDecelerating:", (self, orig, scrollView) =
 });
 
 every(0.5, () => { if (on) { refresh(); apply(true); } });
+
+// kéo thanh trượt là áp dụng ngay
+onPrefs(() => {
+  readPrefs();
+  if (on) apply(true);
+});
 
 onSwitch(enabled => {
   on = enabled;
