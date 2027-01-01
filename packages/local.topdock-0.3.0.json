@@ -1,0 +1,9 @@
+{
+ "id": "local.topdock",
+ "name": "TopDock",
+ "version": "0.3.0",
+ "description": "Đưa dock lên đầu màn hình chính",
+ "section": "Home Screen",
+ "prefs": [],
+ "script": "// TopDock: đẩy dock lên đầu màn hình (ước lượng cho iPhone 12 Pro Max, cao 926pt)\n// DY âm = đi lên. Số càng lớn về phía âm thì dock càng cao.\nconst DY = -760;\nconst GRID_DY = 95; // đẩy icon + widget xuống, số lớn hơn = thấp hơn\n\nlet on = true;\n\nfunction move(dock, dy) {\n  dock.setTransform_([1, 0, 0, 1, 0, dy]);\n}\n\nfunction applyAll(dy) {\n  const docks = views(\"SBDockView\");\n  for (const d of docks) move(d, dy);\n  return docks.length;\n}\n\n// đẩy toàn bộ các trang icon (kể cả widget) xuống dưới dock\nfunction moveGrid(dy) {\n  const grids = views(\"SBIconScrollView\");\n  for (const g of grids) move(g, dy);\n  return grids.length;\n}\n\n// giữ sẵn danh sách view để lúc vuốt không phải tìm lại\nlet docks = [];\nlet grids = [];\n\nfunction refresh() {\n  docks = views(\"SBDockView\");\n  grids = views(\"SBIconScrollView\");\n}\n\nfunction reapply() {\n  if (!on) return;\n  for (const d of docks) move(d, DY);\n  for (const g of grids) move(g, GRID_DY);\n}\n\n// iOS layout lại dock thì áp lại\nhook(\"SBDockView\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  if (on) move(self, DY);\n});\n\n// áp lại trong lúc vuốt và khi vuốt xong\nfor (const sel of [\"scrollViewDidScroll:\", \"scrollViewDidEndDecelerating:\"]) {\n  try {\n    hook(\"SBFolderView\", sel, (self, orig, scrollView) => {\n      orig(scrollView);\n      reapply();\n    });\n  } catch (e) {\n    log(\"TopDock: không hook được \" + sel + \" \" + e);\n  }\n}\n\n// dự phòng cho các trường hợp còn lại\nevery(0.5, () => { refresh(); reapply(); });\n\nonSwitch(enabled => {\n  on = enabled;\n  refresh();\n  applyAll(enabled ? DY : 0);\n  moveGrid(enabled ? GRID_DY : 0);\n});\n\nrefresh();\nreapply();\nlog(\"TopDock: \" + docks.length + \" dock, \" + grids.length + \" lưới icon\");\n"
+}
