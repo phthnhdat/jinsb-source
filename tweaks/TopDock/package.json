@@ -3,5 +3,25 @@
   "name": "TopDock",
   "version": "0.9.0",
   "description": "Đưa dock lên đầu màn hình chính",
-  "section": "Home Screen"
+  "section": "Home Screen",
+  "prefs": [
+    {
+      "key": "dockHeight",
+      "title": "Độ cao dock (lớn = cao hơn)",
+      "kind": "slider",
+      "min": 5,
+      "max": 820,
+      "step": 5,
+      "default": 760
+    },
+    {
+      "key": "gridOffset",
+      "title": "Đẩy icon xuống (lớn = thấp hơn)",
+      "kind": "slider",
+      "min": 0,
+      "max": 200,
+      "step": 5,
+      "default": 95
+    }
+  ]
 }
