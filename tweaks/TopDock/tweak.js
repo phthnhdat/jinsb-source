@@ -24,7 +24,8 @@ function refresh() {
   const found = [];
   for (const root of views("SBRootFolderView")) {
     const lists = root.iconListViews();
-    for (let i = 0; i < lists.count(); i++) found.push(lists.objectAtIndex_(i));
+    // jinsb trả về mảng JavaScript, không phải NSArray
+    for (const list of lists) found.push(list);
   }
   pages = found;
 }
