@@ -1,0 +1,9 @@
+{
+ "id": "local.topdock",
+ "name": "TopDock",
+ "version": "0.1.0",
+ "description": "Đưa dock lên đầu màn hình chính",
+ "section": "Home Screen",
+ "prefs": [],
+ "script": "// TopDock: đẩy dock lên đầu màn hình (ước lượng cho iPhone 12 Pro Max, cao 926pt)\n// DY âm = đi lên. Số càng lớn về phía âm thì dock càng cao.\nconst DY = -760;\n\nlet on = true;\n\nfunction move(dock, dy) {\n  dock.setTransform_([1, 0, 0, 1, 0, dy]);\n}\n\nfunction applyAll(dy) {\n  const docks = views(\"SBDockView\");\n  for (const d of docks) move(d, dy);\n  return docks.length;\n}\n\n// iOS layout lại dock thì áp lại\nhook(\"SBDockView\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  if (on) move(self, DY);\n});\n\nonSwitch(enabled => {\n  on = enabled;\n  applyAll(enabled ? DY : 0);\n});\n\nlog(\"TopDock: \" + applyAll(DY) + \" dock\");\n"
+}

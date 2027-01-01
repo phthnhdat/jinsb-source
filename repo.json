@@ -12,6 +12,15 @@
    "file": "packages/com.afnas.badgehider-1.2.json",
    "sha256": "fe557138a060fd148e1ca3b5987e4d9443561985de0937785b2f6da0c12f56ac",
    "icon": "icons/com.afnas.badgehider.png"
+  },
+  {
+   "id": "local.topdock",
+   "name": "TopDock",
+   "version": "0.1.0",
+   "description": "Đưa dock lên đầu màn hình chính",
+   "section": "Home Screen",
+   "file": "packages/local.topdock-0.1.0.json",
+   "sha256": "3744e9d627a049d2d4b2c5fb8ff7fc9cda87c964845edc57c0f12effc03addb4"
   }
  ],
  "icon": "icon.png"
