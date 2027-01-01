@@ -68,3 +68,22 @@ onSwitch(enabled => {
 refresh();
 reapply();
 log("TopDock: " + docks.length + " dock, " + grids.length + " lưới icon");
+
+// CHẨN ĐOÁN: ghi vị trí vào log mỗi khi nó thay đổi
+let last = "";
+every(1, () => {
+  const info = [];
+  for (const [name, list] of [["dock", docks], ["grid", grids]]) {
+    list.forEach((v, i) => {
+      info.push(name + i +
+        " frame=" + JSON.stringify(v.frame()) +
+        " center=" + JSON.stringify(v.center()) +
+        " transform=" + JSON.stringify(v.transform()));
+    });
+  }
+  const text = info.join(" | ");
+  if (text !== last) {
+    log("TopDock probe: " + text);
+    last = text;
+  }
+});
