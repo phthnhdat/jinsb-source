@@ -46,6 +46,12 @@ hook("SBDockView", "layoutSubviews", (self, orig) => {
   if (on) moveDock(self, DY);
 });
 
+// giữ vị trí ngay trong lúc vuốt, để lúc quay về từ AL/TV không bị nháy
+hook("SBFolderView", "scrollViewDidScroll:", (self, orig, scrollView) => {
+  orig(scrollView);
+  if (on) for (const p of pages) moveY(p, GRID_DY);
+});
+
 hook("SBFolderView", "scrollViewDidEndDecelerating:", (self, orig, scrollView) => {
   orig(scrollView);
   if (on) apply(true);
